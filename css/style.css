@@ -1284,3 +1284,24 @@ section {
   .about .image { margin-bottom: 24px; }
   .contact .php-email-form { margin-top: 24px; }
 }
+
+/* Keep the original photo composition on handheld screens. */
+@media (max-width: 1199px) {
+  #hero {
+    height: auto;
+    min-height: 280px;
+    aspect-ratio: 1284 / 845;
+    margin-top: 72px;
+    background-position: center;
+    background-attachment: scroll;
+  }
+  #hero .hero-container { padding: 24px; }
+  #hero h2 { margin-bottom: 24px; }
+}
+@media (max-width: 991px) {
+  .about .image {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    background-size: contain;
+  }
+}
