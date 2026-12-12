@@ -64,7 +64,7 @@
     let header = select("#header");
     let offset = header.offsetHeight;
 
-    if (!header.classList.contains("header-scrolled")) {
+    if (!header.classList.contains("header-scrolled") && window.innerWidth >= 1200) {
       offset -= 20;
     }
 
@@ -107,29 +107,37 @@
     onscroll(document, toggleBacktotop);
   }
 
-  /**
-   * Mobile nav toggle
-   */
-  on("click", ".mobile-nav-toggle", function (e) {
-    select("#navbar").classList.toggle("navbar-mobile");
-    this.classList.toggle("bi-list");
-    this.classList.toggle("bi-x");
-  });
-
-  /**
-   * Mobile nav dropdowns activate
-   */
-  on(
-    "click",
-    ".navbar .dropdown > a",
-    function (e) {
-      if (select("#navbar").classList.contains("navbar-mobile")) {
-        e.preventDefault();
-        this.nextElementSibling.classList.toggle("dropdown-active");
+  // Keep visual and accessible navigation state in sync.
+  const navbar = select("#navbar");
+  const menuButton = select(".mobile-nav-toggle");
+  const setMenuOpen = (open) => {
+    if (!navbar || !menuButton) return;
+    navbar.classList.toggle("navbar-mobile", open);
+    menuButton.setAttribute("aria-expanded", String(open));
+    menuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+    menuButton.querySelector("span").textContent = open ? "Close" : "Menu";
+  };
+  if (menuButton) {
+    menuButton.addEventListener("click", () => {
+      setMenuOpen(menuButton.getAttribute("aria-expanded") !== "true");
+    });
+    navbar.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setMenuOpen(false));
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menuButton.getAttribute("aria-expanded") === "true") {
+        setMenuOpen(false);
+        menuButton.focus();
       }
-    },
-    true
-  );
+    });
+    document.addEventListener("click", (event) => {
+      if (!navbar.contains(event.target)) setMenuOpen(false);
+    });
+    document.addEventListener("focusin", (event) => {
+      if (!navbar.contains(event.target)) setMenuOpen(false);
+    });
+    window.matchMedia("(min-width: 1200px)").addEventListener("change", () => setMenuOpen(false));
+  }
 
   /**
    * Scrool with ofset on links with a class name .scrollto
@@ -141,13 +149,7 @@
       if (select(this.hash)) {
         e.preventDefault();
 
-        let navbar = select("#navbar");
-        if (navbar.classList.contains("navbar-mobile")) {
-          navbar.classList.remove("navbar-mobile");
-          let navbarToggle = select(".mobile-nav-toggle");
-          navbarToggle.classList.toggle("bi-list");
-          navbarToggle.classList.toggle("bi-x");
-        }
+        setMenuOpen(false);
         scrollto(this.hash);
       }
     },
@@ -169,7 +171,7 @@
    * Skills animation
    */
   let skilsContent = select(".skills-content");
-  if (skilsContent) {
+  if (skilsContent && typeof Waypoint !== "undefined") {
     new Waypoint({
       element: skilsContent,
       offset: "80%",
@@ -182,81 +184,4 @@
     });
   }
 
-  /**
-   * Testimonials slider
-   */
-  new Swiper(".testimonials-slider", {
-    speed: 600,
-    loop: true,
-    autoplay: {
-      delay: 5000,
-      disableOnInteraction: false,
-    },
-    slidesPerView: "auto",
-    pagination: {
-      el: ".swiper-pagination",
-      type: "bullets",
-      clickable: true,
-    },
-  });
-
-  /**
-   * Porfolio isotope and filter
-   */
-  window.addEventListener("load", () => {
-    let portfolioContainer = select(".portfolio-container");
-    if (portfolioContainer) {
-      let portfolioIsotope = new Isotope(portfolioContainer, {
-        itemSelector: ".portfolio-item",
-      });
-
-      let portfolioFilters = select("#portfolio-flters li", true);
-
-      on(
-        "click",
-        "#portfolio-flters li",
-        function (e) {
-          e.preventDefault();
-          portfolioFilters.forEach(function (el) {
-            el.classList.remove("filter-active");
-          });
-          this.classList.add("filter-active");
-
-          portfolioIsotope.arrange({
-            filter: this.getAttribute("data-filter"),
-          });
-        },
-        true
-      );
-    }
-  });
-
-  /**
-   * Initiate portfolio lightbox
-   */
-  const portfolioLightbox = GLightbox({
-    selector: ".portfolio-lightbox",
-  });
-
-  /**
-   * Portfolio details slider
-   */
-  new Swiper(".portfolio-details-slider", {
-    speed: 400,
-    loop: true,
-    autoplay: {
-      delay: 5000,
-      disableOnInteraction: false,
-    },
-    pagination: {
-      el: ".swiper-pagination",
-      type: "bullets",
-      clickable: true,
-    },
-  });
-
-  /**
-   * Initiate Pure Counter
-   */
-  new PureCounter();
 })();
